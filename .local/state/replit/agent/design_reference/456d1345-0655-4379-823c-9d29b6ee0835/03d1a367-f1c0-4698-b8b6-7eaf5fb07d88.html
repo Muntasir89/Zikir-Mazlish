@@ -1,0 +1,833 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Zikir Amol - Islamic Digital Tasbih & Competition</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Amiri:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        islamic: {
+                            green: '#16A34A',
+                            'green-light': '#22C55E',
+                            'green-dark': '#15803D',
+                            gold: '#F59E0B',
+                            'gold-dark': '#D97706',
+                            night: '#1E293B',
+                            'night-dark': '#0F172A'
+                        }
+                    },
+                    fontFamily: {
+                        'inter': ['Inter', 'sans-serif'],
+                        'amiri': ['Amiri', 'serif']
+                    },
+                    animation: {
+                        'bounce-gentle': 'bounce 2s infinite',
+                        'pulse-slow': 'pulse 3s infinite',
+                        'float': 'float 3s ease-in-out infinite'
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px)' },
+                            '50%': { transform: 'translateY(-10px)' }
+                        }
+                    }
+                }
+            }
+        };
+    </script>
+    <style>
+        .tasbih-bead {
+            transition: all 0.3s ease;
+        }
+        .tasbih-bead.active {
+            animation: pulse 0.5s ease-in-out;
+        }
+        .islamic-pattern {
+            background-image: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%2316A34A' fill-opacity='0.05'%3E%3Cpath d='M30 30l15-15v30l-15-15zm-15 0l-15-15v30l15-15z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+        }
+        .night-mode {
+            background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+        }
+    </style>
+</head>
+<body class="bg-gray-50 font-inter">
+    <!-- @COMPONENT: AppContainer [Main app wrapper with navigation] -->
+    <div id="app" class="min-h-screen">
+        
+        <!-- Navigation Header -->
+        <header class="bg-white shadow-sm border-b border-gray-200 sticky top-0 z-50">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="flex justify-between items-center h-16">
+                    <div class="flex items-center space-x-3">
+                        <div class="w-10 h-10 bg-islamic-green rounded-full flex items-center justify-center">
+                            <i class="fas fa-prayer-beads text-white text-lg"></i>
+                        </div>
+                        <h1 class="text-xl font-semibold text-gray-900 font-amiri">Zikir Amol</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <button id="nightModeToggle" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
+                            <i class="fas fa-moon text-gray-600"></i>
+                        </button>
+                        <div class="w-8 h-8 bg-islamic-green rounded-full overflow-hidden">
+                            <!-- Islamic avatar placeholder -->
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=32&h=32&fit=crop&crop=face" alt="Profile" class="w-full h-full object-cover" data-mock="true">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content Area -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            
+            <!-- Welcome Section & Dashboard -->
+            <!-- @COMPONENT: Dashboard [Personal progress and stats] -->
+            <div class="mb-8">
+                <div class="bg-gradient-to-r from-islamic-green to-islamic-green-light rounded-2xl p-6 text-white islamic-pattern relative overflow-hidden">
+                    <div class="relative z-10">
+                        <h2 class="text-2xl font-bold mb-2 font-amiri">Assalamu Alaikum</h2>
+                        <p class="text-green-100 mb-4" data-bind="user.name">Brother Ahmed</p>
+                        
+                        <div class="grid grid-cols-3 gap-4 mt-6">
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" data-bind="user.streak">7</div>
+                                <div class="text-sm text-green-100">Day Streak</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold" data-bind="user.totalCount">2,847</div>
+                                <div class="text-sm text-green-100">Total Count</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-2xl font-bold text-islamic-gold" data-bind="user.improvement">+60%</div>
+                                <div class="text-sm text-green-100">Better Today</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Floating Islamic geometric decoration -->
+                    <div class="absolute top-4 right-4 w-20 h-20 opacity-20">
+                        <i class="fas fa-star-and-crescent text-4xl animate-float"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="flex flex-col sm:flex-row gap-4 mb-8">
+                <button id="createRoomBtn" class="flex-1 bg-islamic-gold hover:bg-islamic-gold-dark text-white font-semibold py-3 px-6 rounded-xl transition-colors shadow-lg">
+                    <i class="fas fa-plus mr-2"></i>
+                    Create Zikir Room
+                </button>
+                <button id="joinRoomBtn" class="flex-1 bg-white border-2 border-islamic-green text-islamic-green hover:bg-islamic-green hover:text-white font-semibold py-3 px-6 rounded-xl transition-all shadow-lg">
+                    <i class="fas fa-door-open mr-2"></i>
+                    Join Room
+                </button>
+            </div>
+
+            <!-- Tabs Navigation -->
+            <div class="border-b border-gray-200 mb-6">
+                <nav class="flex space-x-8">
+                    <button class="tab-btn active border-b-2 border-islamic-green text-islamic-green font-medium py-2">
+                        <i class="fas fa-home mr-2"></i>My Rooms
+                    </button>
+                    <button class="tab-btn text-gray-500 hover:text-gray-700 font-medium py-2">
+                        <i class="fas fa-globe mr-2"></i>Public Rooms
+                    </button>
+                    <button class="tab-btn text-gray-500 hover:text-gray-700 font-medium py-2">
+                        <i class="fas fa-trophy mr-2"></i>Leaderboard
+                    </button>
+                    <button class="tab-btn text-gray-500 hover:text-gray-700 font-medium py-2">
+                        <i class="fas fa-book mr-2"></i>Zikir Library
+                    </button>
+                </nav>
+            </div>
+
+            <!-- Active Rooms Grid -->
+            <!-- @COMPONENT: RoomCard [Individual room display with stats] -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-8">
+                
+                <!-- Active Room Card 1 -->
+                <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-gray-100 overflow-hidden">
+                    <!-- Room header with image -->
+                    <div class="h-32 bg-gradient-to-r from-islamic-green to-islamic-green-light relative">
+                        <div class="absolute inset-0 islamic-pattern"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <h3 class="font-bold text-lg font-amiri" data-bind="room.zikirName">Subhan Allah</h3>
+                            <p class="text-sm text-green-100" data-bind="room.duration">30 Days Challenge</p>
+                        </div>
+                        <div class="absolute top-4 right-4">
+                            <div class="bg-islamic-gold text-white px-2 py-1 rounded-full text-xs font-semibold">
+                                <i class="fas fa-users mr-1"></i>
+                                <span data-bind="room.memberCount">12</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <!-- Progress Bar -->
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Day <span data-bind="room.currentDay">7</span> of <span data-bind="room.totalDays">30</span></span>
+                                <span data-bind="room.progress">23%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-islamic-green h-2 rounded-full" style="width: 23%"></div>
+                            </div>
+                        </div>
+                        
+                        <!-- Your Stats -->
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-islamic-green" data-bind="room.userCount">1,247</div>
+                                <div class="text-xs text-gray-500">Your Count</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-islamic-gold" data-bind="room.userRank">#3</div>
+                                <div class="text-xs text-gray-500">Your Rank</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Top 3 Members -->
+                        <div class="flex justify-center space-x-4 mb-4">
+                            <div class="text-center">
+                                <div class="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-crown text-yellow-700 text-xs"></i>
+                                </div>
+                                <div class="text-xs font-medium" data-bind="room.rank1.name">Ali</div>
+                                <div class="text-xs text-gray-500" data-bind="room.rank1.count">2,847</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-crown text-gray-600 text-xs"></i>
+                                </div>
+                                <div class="text-xs font-medium" data-bind="room.rank2.name">Omar</div>
+                                <div class="text-xs text-gray-500" data-bind="room.rank2.count">2,103</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="w-8 h-8 bg-amber-600 rounded-full flex items-center justify-center mb-1">
+                                    <i class="fas fa-crown text-amber-800 text-xs"></i>
+                                </div>
+                                <div class="text-xs font-medium" data-bind="room.rank3.name">You</div>
+                                <div class="text-xs text-gray-500" data-bind="room.rank3.count">1,247</div>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-islamic-green hover:bg-islamic-green-dark text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            <i class="fas fa-prayer-beads mr-2"></i>
+                            Continue Zikir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Room Card 2 - Different Zikir -->
+                <div class="bg-white rounded-xl shadow-lg hover:shadow-xl transition-shadow border border-gray-100 overflow-hidden">
+                    <div class="h-32 bg-gradient-to-r from-islamic-gold to-yellow-500 relative">
+                        <div class="absolute inset-0 islamic-pattern"></div>
+                        <div class="absolute bottom-4 left-4 text-white">
+                            <h3 class="font-bold text-lg font-amiri" data-bind="room.zikirName">Alhamdulillah</h3>
+                            <p class="text-sm text-yellow-100" data-bind="room.duration">7 Days Sprint</p>
+                        </div>
+                        <div class="absolute top-4 right-4">
+                            <div class="bg-white text-islamic-gold px-2 py-1 rounded-full text-xs font-semibold">
+                                <i class="fas fa-users mr-1"></i>
+                                <span data-bind="room.memberCount">8</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="p-4">
+                        <div class="mb-4">
+                            <div class="flex justify-between text-sm text-gray-600 mb-1">
+                                <span>Day <span data-bind="room.currentDay">3</span> of <span data-bind="room.totalDays">7</span></span>
+                                <span data-bind="room.progress">43%</span>
+                            </div>
+                            <div class="w-full bg-gray-200 rounded-full h-2">
+                                <div class="bg-islamic-gold h-2 rounded-full" style="width: 43%"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-islamic-gold" data-bind="room.userCount">892</div>
+                                <div class="text-xs text-gray-500">Your Count</div>
+                            </div>
+                            <div class="text-center">
+                                <div class="text-xl font-bold text-islamic-green" data-bind="room.userRank">#1</div>
+                                <div class="text-xs text-gray-500">Your Rank</div>
+                            </div>
+                        </div>
+                        
+                        <button class="w-full bg-islamic-gold hover:bg-islamic-gold-dark text-white font-medium py-2 px-4 rounded-lg transition-colors">
+                            <i class="fas fa-prayer-beads mr-2"></i>
+                            Continue Zikir
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Create New Room Card -->
+                <div class="bg-gray-50 border-2 border-dashed border-gray-300 rounded-xl flex items-center justify-center p-8 hover:border-islamic-green hover:bg-green-50 transition-colors cursor-pointer">
+                    <div class="text-center">
+                        <div class="w-16 h-16 bg-islamic-green bg-opacity-10 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-plus text-islamic-green text-2xl"></i>
+                        </div>
+                        <h3 class="text-lg font-semibold text-gray-700 mb-2">Create New Room</h3>
+                        <p class="text-gray-500 text-sm">Start a new Zikir challenge with friends</p>
+                    </div>
+                </div>
+            </div>
+            <!-- @END_COMPONENT: RoomCard -->
+
+        </main>
+    </div>
+    <!-- @END_COMPONENT: AppContainer -->
+
+    <!-- Modal Overlays -->
+    
+    <!-- Create Room Modal -->
+    <!-- @COMPONENT: CreateRoomModal [Room creation form with all parameters] -->
+    <div id="createRoomModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900 font-amiri">Create Zikir Room</h2>
+                    <button id="closeCreateModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <form id="createRoomForm" class="space-y-6" data-implementation="Should validate and submit room creation">
+                    <!-- Zikir Selection -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Select Zikir</label>
+                        <div class="relative">
+                            <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-islamic-green focus:border-transparent" data-bind="form.zikirId">
+                                <option>Subhan Allah</option>
+                                <option>Alhamdulillah</option>
+                                <option>Allahu Akbar</option>
+                                <option>La ilaha illa Allah</option>
+                                <option>Astaghfirullah</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <!-- Target Count -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Target Count</label>
+                        <div class="flex space-x-2">
+                            <input type="number" placeholder="1000" class="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-islamic-green" data-bind="form.targetCount">
+                            <label class="flex items-center">
+                                <input type="checkbox" class="mr-2" data-bind="form.unlimited">
+                                <span class="text-sm text-gray-600">Unlimited</span>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Duration -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Duration (Days)</label>
+                        <input type="number" min="1" max="40" placeholder="30" class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-islamic-green" data-bind="form.duration">
+                    </div>
+                    
+                    <!-- Room Type -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-3">Room Type</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="roomType" value="public" class="mr-2" data-bind="form.isPublic">
+                                <div>
+                                    <div class="font-medium text-gray-900">Public</div>
+                                    <div class="text-xs text-gray-500">Anyone can join</div>
+                                </div>
+                            </label>
+                            <label class="flex items-center p-3 border border-gray-300 rounded-lg cursor-pointer hover:bg-gray-50">
+                                <input type="radio" name="roomType" value="private" class="mr-2" data-bind="form.isPrivate">
+                                <div>
+                                    <div class="font-medium text-gray-900">Private</div>
+                                    <div class="text-xs text-gray-500">Invite only</div>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <!-- Room Description -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Description & Rules</label>
+                        <textarea rows="3" placeholder="Share the fazilat, rules, or motivation for this zikir..." class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-islamic-green" data-bind="form.description"></textarea>
+                    </div>
+                    
+                    <!-- Room Image Upload -->
+                    <div>
+                        <label class="block text-sm font-medium text-gray-700 mb-2">Room Image (Optional)</label>
+                        <div class="border-2 border-dashed border-gray-300 rounded-lg p-6 text-center hover:border-islamic-green transition-colors cursor-pointer" data-implementation="Use ObjectUploader component here">
+                            <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-2"></i>
+                            <p class="text-gray-600">Click to upload room image</p>
+                            <p class="text-xs text-gray-500 mt-1">PNG, JPG up to 5MB</p>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="flex space-x-3 pt-4">
+                        <button type="button" id="cancelCreate" class="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                            Cancel
+                        </button>
+                        <button type="submit" class="flex-1 py-3 px-4 bg-islamic-green text-white rounded-lg hover:bg-islamic-green-dark transition-colors">
+                            <i class="fas fa-plus mr-2"></i>
+                            Create Room
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CreateRoomModal -->
+
+    <!-- Zikir Room Interface (Active Counting) -->
+    <!-- @COMPONENT: ZikirRoomInterface [Main counting interface with live leaderboard] -->
+    <div id="zikirRoomInterface" class="fixed inset-0 bg-white hidden z-50">
+        <!-- Room Header -->
+        <div class="bg-gradient-to-r from-islamic-green to-islamic-green-light text-white p-4">
+            <div class="flex items-center justify-between">
+                <button id="exitRoom" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="text-center">
+                    <h2 class="text-xl font-bold font-amiri" data-bind="room.zikirName">Subhan Allah</h2>
+                    <p class="text-green-100" data-bind="room.description">30 Days Challenge - Day 7</p>
+                </div>
+                <button id="roomSettings" class="p-2 hover:bg-white hover:bg-opacity-20 rounded-lg">
+                    <i class="fas fa-cog text-xl"></i>
+                </button>
+            </div>
+        </div>
+
+        <div class="flex flex-col h-screen pt-20">
+            
+            <!-- Live Leaderboard Section -->
+            <div class="bg-gray-50 p-4 border-b">
+                <h3 class="text-lg font-semibold text-gray-800 mb-3 text-center">
+                    <i class="fas fa-trophy text-islamic-gold mr-2"></i>
+                    Live Leaderboard
+                </h3>
+                
+                <!-- @MAP: leaderboard.map(member => ( -->
+                <div class="space-y-2">
+                    <!-- Rank 1 -->
+                    <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border-l-4 border-yellow-400">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-yellow-400 rounded-full flex items-center justify-center">
+                                <i class="fas fa-crown text-yellow-700 text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-900" data-bind="member.name">Ali Rahman</div>
+                                <div class="text-xs text-gray-500">Online now</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold text-yellow-600" data-bind="member.count">2,847</div>
+                            <div class="text-xs text-green-600 flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>+15
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rank 2 -->
+                    <div class="flex items-center justify-between bg-white p-3 rounded-lg shadow-sm border-l-4 border-gray-400">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-gray-400 rounded-full flex items-center justify-center">
+                                <i class="fas fa-crown text-gray-600 text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-900" data-bind="member.name">Omar Hassan</div>
+                                <div class="text-xs text-gray-500">2 min ago</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold text-gray-600" data-bind="member.count">2,103</div>
+                            <div class="text-xs text-gray-500">-</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Rank 3 (Current User) -->
+                    <div class="flex items-center justify-between bg-islamic-green bg-opacity-10 p-3 rounded-lg shadow-sm border-l-4 border-islamic-green">
+                        <div class="flex items-center space-x-3">
+                            <div class="w-8 h-8 bg-amber-600 rounded-full flex items-center justify-center">
+                                <i class="fas fa-crown text-amber-800 text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="font-medium text-gray-900" data-bind="member.name">You (Ahmed)</div>
+                                <div class="text-xs text-islamic-green font-medium">Currently counting</div>
+                            </div>
+                        </div>
+                        <div class="text-right">
+                            <div class="text-xl font-bold text-islamic-green" data-bind="member.count">1,247</div>
+                            <div class="text-xs text-islamic-green flex items-center">
+                                <i class="fas fa-arrow-up mr-1"></i>Live
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_MAP )) -->
+            </div>
+
+            <!-- Digital Tasbih Counter Section -->
+            <div class="flex-1 flex flex-col justify-center items-center p-8 bg-white">
+                
+                <!-- Current Count Display -->
+                <div class="text-center mb-8">
+                    <div class="text-6xl font-bold text-islamic-green mb-2" id="countDisplay" data-bind="user.currentCount">1,247</div>
+                    <div class="text-gray-500" data-bind="user.todayTarget">Target: 2,000</div>
+                    
+                    <!-- Progress Circle -->
+                    <div class="w-32 h-32 mx-auto mt-6 relative">
+                        <svg class="w-32 h-32 transform -rotate-90" viewBox="0 0 120 120">
+                            <circle cx="60" cy="60" r="50" stroke="#E5E7EB" stroke-width="8" fill="none"/>
+                            <circle cx="60" cy="60" r="50" stroke="#16A34A" stroke-width="8" fill="none" 
+                                    stroke-dasharray="314" stroke-dashoffset="125" 
+                                    class="transition-all duration-500"/>
+                        </svg>
+                        <div class="absolute inset-0 flex items-center justify-center">
+                            <span class="text-2xl font-bold text-islamic-green" data-bind="user.progressPercent">62%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Digital Tasbih Interface -->
+                <!-- @FUNCTIONALITY: This tasbih should implement touch/click counting with haptic feedback -->
+                <div class="mb-8">
+                    <button id="tasbihButton" class="w-40 h-40 bg-gradient-to-br from-islamic-green to-islamic-green-dark rounded-full shadow-2xl flex items-center justify-center transform transition-all duration-200 hover:scale-105 active:scale-95" 
+                            data-event="click:handleTasbihTap" 
+                            data-implementation="Should increment counter with server validation and haptic feedback">
+                        <div class="text-center text-white">
+                            <i class="fas fa-prayer-beads text-4xl mb-2 animate-pulse-slow"></i>
+                            <div class="text-sm font-medium">Tap to Count</div>
+                        </div>
+                    </button>
+                </div>
+
+                <!-- Tasbih Beads Visualization -->
+                <div class="flex justify-center space-x-2 mb-6">
+                    <!-- @MAP: Array.from({length: 10}).map((_, i) => ( -->
+                    <div class="tasbih-bead w-3 h-3 bg-islamic-gold rounded-full opacity-30"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-islamic-gold rounded-full opacity-60"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-islamic-gold rounded-full opacity-90"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-islamic-gold rounded-full"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-islamic-gold rounded-full"></div>
+                    <div class="tasbih-bead active w-3 h-3 bg-islamic-gold rounded-full shadow-lg"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <div class="tasbih-bead w-3 h-3 bg-gray-300 rounded-full"></div>
+                    <!-- @END_MAP )) -->
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex space-x-4">
+                    <button id="resetCount" class="px-6 py-3 bg-red-500 hover:bg-red-600 text-white rounded-lg transition-colors" 
+                            data-event="click:handleReset" 
+                            data-implementation="Should show confirmation popup before reset">
+                        <i class="fas fa-redo mr-2"></i>
+                        Reset
+                    </button>
+                    <button id="viewDetails" class="px-6 py-3 bg-gray-500 hover:bg-gray-600 text-white rounded-lg transition-colors">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        Details
+                    </button>
+                    <button id="dayWiseCount" class="px-6 py-3 bg-islamic-gold hover:bg-islamic-gold-dark text-white rounded-lg transition-colors">
+                        <i class="fas fa-calendar-alt mr-2"></i>
+                        History
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ZikirRoomInterface -->
+
+    <!-- Congratulations Modal -->
+    <!-- @COMPONENT: CongratulationsModal [Success celebration with Islamic greetings] -->
+    <div id="congratulationsModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full text-center p-8">
+            <div class="mb-6">
+                <!-- Animated Islamic star -->
+                <div class="w-20 h-20 mx-auto mb-4 text-islamic-gold">
+                    <i class="fas fa-star-and-crescent text-6xl animate-bounce-gentle"></i>
+                </div>
+                <h2 class="text-2xl font-bold text-islamic-green mb-2 font-amiri">MashaAllah!</h2>
+                <p class="text-gray-600">You've completed your daily target</p>
+            </div>
+            
+            <div class="bg-islamic-green bg-opacity-10 rounded-xl p-4 mb-6">
+                <div class="text-3xl font-bold text-islamic-green" data-bind="achievement.count">1,000</div>
+                <div class="text-sm text-gray-600">Zikir completed today</div>
+            </div>
+            
+            <button id="closeCongratulations" class="w-full bg-islamic-green hover:bg-islamic-green-dark text-white py-3 px-4 rounded-lg transition-colors">
+                Alhamdulillah
+            </button>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: CongratulationsModal -->
+
+    <!-- Profile Settings Modal -->
+    <!-- @COMPONENT: ProfileModal [User profile management with Islamic avatars] -->
+    <div id="profileModal" class="fixed inset-0 bg-black bg-opacity-50 hidden z-50 flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-screen overflow-y-auto">
+            <div class="p-6">
+                <div class="flex justify-between items-center mb-6">
+                    <h2 class="text-2xl font-bold text-gray-900">Profile Settings</h2>
+                    <button id="closeProfileModal" class="text-gray-400 hover:text-gray-600">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+                
+                <!-- Current Profile -->
+                <div class="text-center mb-8">
+                    <div class="w-20 h-20 mx-auto mb-4 bg-islamic-green rounded-full overflow-hidden">
+                        <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=80&h=80&fit=crop&crop=face" alt="Current Avatar" class="w-full h-full object-cover" data-mock="true">
+                    </div>
+                    <h3 class="text-lg font-semibold" data-bind="user.name">Ahmed Hassan</h3>
+                    <p class="text-gray-500" data-bind="user.country">Bangladesh</p>
+                </div>
+                
+                <!-- Islamic Avatar Selection -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Choose Islamic Avatar</h4>
+                    <div class="grid grid-cols-4 gap-3">
+                        <!-- @MAP: islamicAvatars.map(avatar => ( -->
+                        <!-- Male Islamic avatars -->
+                        <button class="w-12 h-12 rounded-full bg-islamic-green-light overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="male-1">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=48&h=48&fit=crop&crop=face" alt="Male Avatar 1" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-islamic-green-light overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="male-2">
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=48&h=48&fit=crop&crop=face" alt="Male Avatar 2" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-islamic-green-light overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="male-3">
+                            <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=48&h=48&fit=crop&crop=face" alt="Male Avatar 3" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-islamic-green-light overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="male-4">
+                            <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=48&h=48&fit=crop&crop=face" alt="Male Avatar 4" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        
+                        <!-- Female Islamic avatars -->
+                        <button class="w-12 h-12 rounded-full bg-pink-200 overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="female-1">
+                            <img src="https://pixabay.com/get/gb7196cd66a99b088765ccc29269db7ed3eaee164110dd1773375b67a2fc23ba411b532038a31182c8d1f563f29c8a56a256895686ad93fde13274a5658521577_1280.jpg" alt="Female Avatar 1" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-pink-200 overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="female-2">
+                            <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=48&h=48&fit=crop&crop=face" alt="Female Avatar 2" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-pink-200 overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="female-3">
+                            <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?w=48&h=48&fit=crop&crop=face" alt="Female Avatar 3" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <button class="w-12 h-12 rounded-full bg-pink-200 overflow-hidden hover:ring-2 hover:ring-islamic-green" data-avatar-type="female-4">
+                            <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?w=48&h=48&fit=crop&crop=face" alt="Female Avatar 4" class="w-full h-full object-cover" data-mock="true">
+                        </button>
+                        <!-- @END_MAP )) -->
+                    </div>
+                </div>
+                
+                <!-- Background Color Selection -->
+                <div class="mb-6">
+                    <h4 class="text-sm font-medium text-gray-700 mb-3">Background Theme</h4>
+                    <div class="grid grid-cols-5 gap-3">
+                        <button class="w-8 h-8 rounded-full bg-islamic-green hover:ring-2 hover:ring-offset-2 hover:ring-islamic-green" data-bg-color="green"></button>
+                        <button class="w-8 h-8 rounded-full bg-islamic-gold hover:ring-2 hover:ring-offset-2 hover:ring-islamic-gold" data-bg-color="gold"></button>
+                        <button class="w-8 h-8 rounded-full bg-blue-600 hover:ring-2 hover:ring-offset-2 hover:ring-blue-600" data-bg-color="blue"></button>
+                        <button class="w-8 h-8 rounded-full bg-purple-600 hover:ring-2 hover:ring-offset-2 hover:ring-purple-600" data-bg-color="purple"></button>
+                        <button class="w-8 h-8 rounded-full bg-gray-600 hover:ring-2 hover:ring-offset-2 hover:ring-gray-600" data-bg-color="gray"></button>
+                    </div>
+                </div>
+                
+                <!-- Country Selection -->
+                <div class="mb-6">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">Country</label>
+                    <select class="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-islamic-green" data-bind="user.country">
+                        <option>Bangladesh</option>
+                        <option>Saudi Arabia</option>
+                        <option>United Arab Emirates</option>
+                        <option>Malaysia</option>
+                        <option>Indonesia</option>
+                        <option>Pakistan</option>
+                        <option>Turkey</option>
+                        <option>Egypt</option>
+                        <option>Other</option>
+                    </select>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="flex space-x-3">
+                    <button type="button" class="flex-1 py-3 px-4 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition-colors">
+                        Cancel
+                    </button>
+                    <button type="submit" class="flex-1 py-3 px-4 bg-islamic-green text-white rounded-lg hover:bg-islamic-green-dark transition-colors">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- @END_COMPONENT: ProfileModal -->
+
+    <script>
+        (function() {
+            // TODO: Implement business logic, API calls, and state management
+            
+            // Modal controls
+            const modals = {
+                createRoom: document.getElementById('createRoomModal'),
+                zikirRoom: document.getElementById('zikirRoomInterface'),
+                congratulations: document.getElementById('congratulationsModal'),
+                profile: document.getElementById('profileModal')
+            };
+
+            // Show/hide modal functions
+            function showModal(modalName) {
+                if (modals[modalName]) {
+                    modals[modalName].classList.remove('hidden');
+                    document.body.style.overflow = 'hidden';
+                }
+            }
+
+            function hideModal(modalName) {
+                if (modals[modalName]) {
+                    modals[modalName].classList.add('hidden');
+                    document.body.style.overflow = 'auto';
+                }
+            }
+
+            // Event listeners for modal triggers
+            document.getElementById('createRoomBtn')?.addEventListener('click', () => {
+                showModal('createRoom');
+            });
+
+            document.getElementById('closeCreateModal')?.addEventListener('click', () => {
+                hideModal('createRoom');
+            });
+
+            document.getElementById('cancelCreate')?.addEventListener('click', () => {
+                hideModal('createRoom');
+            });
+
+            // Room interface controls
+            document.querySelectorAll('[data-mock="true"]').forEach(element => {
+                if (element.textContent.includes('Continue Zikir')) {
+                    element.addEventListener('click', () => {
+                        showModal('zikirRoom');
+                    });
+                }
+            });
+
+            document.getElementById('exitRoom')?.addEventListener('click', () => {
+                hideModal('zikirRoom');
+            });
+
+            // Tasbih counter simulation
+            let count = 1247;
+            document.getElementById('tasbihButton')?.addEventListener('click', function() {
+                count++;
+                document.getElementById('countDisplay').textContent = count.toLocaleString();
+                
+                // Animate beads
+                const beads = document.querySelectorAll('.tasbih-bead');
+                beads.forEach((bead, index) => {
+                    bead.classList.remove('active');
+                    if (index === (count % 10)) {
+                        bead.classList.add('active');
+                    }
+                });
+
+                // Show congratulations at milestones
+                if (count % 100 === 0) {
+                    showModal('congratulations');
+                }
+            });
+
+            // Profile modal
+            document.querySelector('.w-8.h-8.bg-islamic-green.rounded-full')?.addEventListener('click', () => {
+                showModal('profile');
+            });
+
+            document.getElementById('closeProfileModal')?.addEventListener('click', () => {
+                hideModal('profile');
+            });
+
+            document.getElementById('closeCongratulations')?.addEventListener('click', () => {
+                hideModal('congratulations');
+            });
+
+            // Night mode toggle
+            document.getElementById('nightModeToggle')?.addEventListener('click', function() {
+                document.body.classList.toggle('night-mode');
+                const icon = this.querySelector('i');
+                if (document.body.classList.contains('night-mode')) {
+                    icon.classList.remove('fa-moon');
+                    icon.classList.add('fa-sun');
+                } else {
+                    icon.classList.remove('fa-sun');
+                    icon.classList.add('fa-moon');
+                }
+            });
+
+            // Tab switching
+            document.querySelectorAll('.tab-btn').forEach(tab => {
+                tab.addEventListener('click', function() {
+                    document.querySelectorAll('.tab-btn').forEach(t => {
+                        t.classList.remove('active', 'border-b-2', 'border-islamic-green', 'text-islamic-green');
+                        t.classList.add('text-gray-500');
+                    });
+                    this.classList.add('active', 'border-b-2', 'border-islamic-green', 'text-islamic-green');
+                    this.classList.remove('text-gray-500');
+                });
+            });
+
+            // Avatar selection
+            document.querySelectorAll('[data-avatar-type]').forEach(avatar => {
+                avatar.addEventListener('click', function() {
+                    document.querySelectorAll('[data-avatar-type]').forEach(a => {
+                        a.classList.remove('ring-2', 'ring-islamic-green');
+                    });
+                    this.classList.add('ring-2', 'ring-islamic-green');
+                });
+            });
+
+            // Background color selection
+            document.querySelectorAll('[data-bg-color]').forEach(colorBtn => {
+                colorBtn.addEventListener('click', function() {
+                    document.querySelectorAll('[data-bg-color]').forEach(btn => {
+                        btn.classList.remove('ring-2', 'ring-offset-2');
+                    });
+                    this.classList.add('ring-2', 'ring-offset-2');
+                });
+            });
+
+            // Close modals on backdrop click
+            Object.values(modals).forEach(modal => {
+                modal?.addEventListener('click', function(e) {
+                    if (e.target === this) {
+                        this.classList.add('hidden');
+                        document.body.style.overflow = 'auto';
+                    }
+                });
+            });
+
+            // Reset count with confirmation
+            document.getElementById('resetCount')?.addEventListener('click', function() {
+                if (confirm('Are you sure you want to reset your count? This action cannot be undone.')) {
+                    count = 0;
+                    document.getElementById('countDisplay').textContent = '0';
+                    document.querySelectorAll('.tasbih-bead').forEach(bead => {
+                        bead.classList.remove('active');
+                        bead.classList.remove('bg-islamic-gold');
+                        bead.classList.add('bg-gray-300');
+                    });
+                }
+            });
+
+        })();
+    </script>
+</body>
+</html>
